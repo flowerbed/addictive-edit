@@ -1,0 +1,4 @@
+node_modules/
+scripts/matte
+**/matte
+.DS_Store
