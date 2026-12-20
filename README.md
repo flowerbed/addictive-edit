@@ -8,9 +8,11 @@ It plans the edit as pictures instead of captions, cuts you out of your backgrou
 
 ```
 npx skills add flowerbed/addictive-edit
-cd <where it was installed>/addictive-edit/scripts && npm install && npx playwright install chromium
+cd .agents/skills/addictive-edit/scripts && npm install && npx playwright install chromium
 pip3 install opencv-python numpy scipy
 ```
+
+Run the first line from the folder you want to edit in.
 
 You need a Mac (the cut-out uses Apple's built-in person detector), ffmpeg, Node 22+, Python 3 and the Xcode command line tools.
 
@@ -23,7 +25,7 @@ Give your agent a clip and say:
 Your agent prepares the clip. You run one command in a second terminal so it can see its renders:
 
 ```
-node scripts/render_server.mjs project
+node .agents/skills/addictive-edit/scripts/render_server.mjs project
 ```
 
 ## What is inside
