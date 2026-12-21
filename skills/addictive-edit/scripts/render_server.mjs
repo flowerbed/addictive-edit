@@ -4,7 +4,7 @@ import { chromium } from 'playwright'; import http from 'node:http'; import fs f
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 4177), MAX = 3;
 const T = { '.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.css':'text/css','.mp4':'video/mp4','.wav':'audio/wav' };
 http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT, '127.0.0.1');
-fs.mkdirSync(path.join(ROOT, 'edits'), { recursive: true }); let running = 0; const seen = new Set();
+fs.mkdirSync(path.join(ROOT, 'edits'), { recursive: true }); let running = 0; const seen = new Set(), BOOT = Date.now();
 async function job(dir, name) {
   running++; const D = path.join(ROOT, 'edits', dir), out = path.join(D, 'out'); fs.mkdirSync(out, { recursive: true });
   const log = path.join(out, name + '.log'); fs.writeFileSync(log, ''); const say = s => fs.appendFileSync(log, s + '\n'); let br;
@@ -28,5 +28,5 @@ async function job(dir, name) {
     say('DONE');
   } catch (e) { say('ERROR ' + e.message); } finally { if (br) await br.close(); running--; }
 }
-setInterval(() => { const R = path.join(ROOT, 'edits'); for (const d of fs.readdirSync(R)) { const q = path.join(R, d, 'req'); if (!fs.existsSync(q)) continue; for (const f of fs.readdirSync(q)) { if (!f.endsWith('.json')) continue; const p = path.join(q, f), k = p + fs.statSync(p).mtimeMs; if (seen.has(k) || running >= MAX || Date.now() - fs.statSync(p).mtimeMs < 400) continue; seen.add(k); job(d, f.slice(0, -5)); } } }, 500);
+setInterval(() => { const R = path.join(ROOT, 'edits'); for (const d of fs.readdirSync(R)) { const q = path.join(R, d, 'req'); if (!fs.existsSync(q)) continue; for (const f of fs.readdirSync(q)) { if (!f.endsWith('.json')) continue; const p = path.join(q, f), k = p + fs.statSync(p).mtimeMs; if (seen.has(k) || running >= MAX || Date.now() - fs.statSync(p).mtimeMs < 400) continue; seen.add(k); if (fs.existsSync(path.join(R, d, "out", f.slice(0, -5) + ".log")) && fs.statSync(p).mtimeMs < BOOT) continue; job(d, f.slice(0, -5)); } } }, 500);
 console.log('render server on', PORT);
